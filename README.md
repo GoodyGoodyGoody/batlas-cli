@@ -1,18 +1,19 @@
 # Broadcast Atlas CLI
 
 Search and play public television and radio from your terminal. Python 3.9 or
-newer, standard library only. Free, with no account and no API key.
-More at [broadcastatlas.com/cli](https://broadcastatlas.com/cli).
+newer, standard library only.
 
-Install the command `batlas` with [pipx](https://pipx.pypa.io/stable/installation/):
+## Install
 
+```sh
+pipx install batlas
 ```
-pipx install git+https://github.com/GoodyGoodyGoody/batlas-cli
-```
 
-Or download `batlas.py` and run it as it is: `python3 batlas.py help`
-(`py batlas.py help` on Windows). It needs no other Python packages. It is not
-on PyPI yet. To play channels, install mpv, VLC, IINA or ffplay separately.
+Install [pipx](https://pipx.pypa.io/stable/installation/) first if needed.
+Or download `batlas.py` and run it as it is:
+`python3 batlas.py help` (`py batlas.py help` on Windows).
+Only installation needs packaging tools; running the downloaded file needs no
+other Python packages. Install mpv, VLC, IINA or ffplay separately.
 
 ```
 batlas search world news
@@ -135,9 +136,10 @@ on your computer, with the same access as any command you run yourself.
 
 ## Tests and contributions
 
-Run `python3 -m unittest discover -v`. Tests use a local stand-in API and mpv;
+Run `python3 -m unittest discover -s batlas-cli -v` from the parent repository,
+or `python -m unittest discover -v` here. Tests use a local stand-in API and mpv;
 they do not contact stations or send real viewing reports. The bundled workflow
 runs on Linux, macOS and Windows with Python 3.9 and the newest Python.
 
-[How to contribute](CONTRIBUTING.md). MIT licensed. Maintained by
-[Broadcast Atlas](https://broadcastatlas.com), which publishes the releases.
+[How to contribute](CONTRIBUTING.md). MIT licensed. Only Broadcast Atlas publishes
+releases.

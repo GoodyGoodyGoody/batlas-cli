@@ -500,6 +500,35 @@ class CLITests(unittest.TestCase):
                 with b.Reporter(self.settings, self.api, test=True):
                     pass
 
+    def test_windows_lock_refusal_is_plain_error_even_when_close_fails(self):
+        lock = mock.Mock()
+        lock.write.side_effect = PermissionError("locked byte")
+        lock.close.side_effect = PermissionError("flush refused")
+        windows = mock.Mock()
+        windows.locking.side_effect = PermissionError("already locked")
+        reporter = b.Reporter(self.settings, self.api)
+        # Keep real filesystem setup on the host before imitating Windows.
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with mock.patch.object(b.os, "name", "nt"), \
+                mock.patch.object(b.os, "open", return_value=123), \
+                mock.patch.object(b.os, "fdopen", return_value=lock) as opened, \
+                mock.patch.object(b, "private_file"), \
+                mock.patch.dict(sys.modules, {"msvcrt": windows}):
+            with self.assertRaisesRegex(b.Error, "another player may be counting"):
+                reporter.__enter__()
+        opened.assert_called_once_with(123, "r+b", buffering=0)
+        lock.write.assert_not_called()
+        windows.locking.assert_called_once_with(lock.fileno.return_value, windows.LK_NBLCK, 1)
+        lock.close.assert_called_once()
+        self.assertIsNone(reporter.lock)
+
+    def test_readme_install_is_ready_for_publication(self):
+        readme = Path(__file__).with_name("README.md").read_text(encoding="utf-8")
+        self.assertIn("pipx install batlas", readme)
+        self.assertLess(readme.index("pipx install batlas"), readme.index("Or download `batlas.py`"))
+        for stale in ("not on PyPI", "awaiting review", "The master copy", "publication require owner approval"):
+            self.assertNotIn(stale, readme)
+
     def test_short_sessions_merge_but_uncertain_report_is_immutable(self):
         with b.Reporter(self.settings, self.api) as reporter:
             at = self.api.now() - 600

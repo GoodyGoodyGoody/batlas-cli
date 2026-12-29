@@ -431,12 +431,11 @@ class Reporter:
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         lock_path = self.path.with_suffix(".lock")
         fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
-        self.lock = os.fdopen(fd, "r+b")
+        self.lock = os.fdopen(fd, "r+b", buffering=0)
         try:
             private_file(lock_path)
             if os.name == "nt":
                 import msvcrt
-                self.lock.write(b"0")
                 self.lock.seek(0)
                 msvcrt.locking(self.lock.fileno(), msvcrt.LK_NBLCK, 1)
             else:
@@ -448,13 +447,20 @@ class Reporter:
                 self.validate()
             return self
         except (OSError, ValueError, TypeError, KeyError, Error):
-            self.lock.close()
-            self.lock = None
+            self.close_lock()
             raise Error("Minute counting is unavailable (another player may be counting); playback still works.") from None
 
     def __exit__(self, *args):
+        self.close_lock()
+
+    def close_lock(self):
         if self.lock:
-            self.lock.close()
+            try:
+                self.lock.close()
+            except OSError:
+                pass
+            finally:
+                self.lock = None
 
     def save(self):
         atomic_write(self.path, json.dumps(self.state))
