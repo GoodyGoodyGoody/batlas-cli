@@ -9,7 +9,7 @@ newer, standard library only.
 pipx install batlas
 ```
 
-Install [pipx](https://pipx.pypa.io/stable/installation/) first if needed.
+Install [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html) first if needed.
 Or download `batlas.py` and run it as it is:
 `python3 batlas.py help` (`py batlas.py help` on Windows).
 Only installation needs packaging tools; running the downloaded file needs no
